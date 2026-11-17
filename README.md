@@ -77,7 +77,7 @@ To pin a version, add it: `@sostag/scraping-bot-mcp@1.2.0`. The versions are lis
 | `scrape_raw_html` | HTML of any page (truncated to `maxChars`, 100,000 by default) | 1, 5 with `useChrome`, 10 with `premiumProxy`, 25 with both |
 | `scrape_retail` | Product: title, price, currency, images, brand, stock, EAN… | same |
 | `scrape_real_estate` | Listing: price or rent, surface, rooms, location, images… | same |
-| `scrape_booking` | Hotel or rental page, or a search results page (Booking.com, Airbnb, Expedia, Hotels.com, Abritel) | same |
+| `scrape_booking` | Hotel or rental page, or a search results page (Booking.com, Airbnb, Expedia, Hotels.com, Abritel); stay dates in `checkin` / `checkout` (YYYY-MM-DD) or in the URL | same |
 | `scrape_grocery` | Grocery product: price, image, brand, nutritional values | same |
 | `scrape_search_engine` | Google or Bing results as JSON | 30 |
 | `scrape_social_media` | Public Instagram, TikTok, Facebook, LinkedIn, X/Twitter and Threads profiles, posts and searches | 30 |

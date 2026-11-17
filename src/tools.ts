@@ -73,20 +73,34 @@ const pageOptions = {
     ),
 };
 
+// Stay dates of scrape_booking: the API writes them in the URL with the date
+// parameters of Booking.com, Hotels.com, Airbnb and Abritel.
+const stayDate = (what: string) =>
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .describe(`${what} date, YYYY-MM-DD; give checkin and checkout together. Not used for Expedia: put its dates in the URL.`);
+const bookingOptions = { ...pageOptions, checkin: stayDate("Arrival"), checkout: stayDate("Departure") };
+
 type PageArgs = {
   url: string;
   useChrome?: boolean;
   premiumProxy?: boolean;
   proxyCountry?: string;
   premiumFallback?: boolean;
+  checkin?: string;
+  checkout?: string;
 };
 
-function scrapeOptions({ useChrome, premiumProxy, proxyCountry, premiumFallback }: PageArgs) {
+function scrapeOptions({ useChrome, premiumProxy, proxyCountry, premiumFallback, checkin, checkout }: PageArgs) {
   return {
     ...(useChrome !== undefined && { useChrome }),
     ...(premiumProxy !== undefined && { premiumProxy }),
     ...(proxyCountry && { proxyCountry: proxyCountry.toUpperCase() }),
     ...(premiumFallback !== undefined && { premiumFallback }),
+    ...(checkin && { checkin }),
+    ...(checkout && { checkout }),
   };
 }
 
@@ -111,7 +125,7 @@ const STRUCTURED_TOOLS = [
     path: "/scrape/booking",
     title: "Scrape a travel page",
     description:
-      "Extract a hotel or rental page (title, price, images, rating, rooms) or a search results page from Booking.com, Airbnb, Expedia, Hotels.com or Abritel. Put the stay dates in the URL.",
+      "Extract a hotel or rental page (title, price, images, rating, rooms) or a search results page from Booking.com, Airbnb, Expedia, Hotels.com or Abritel. Prices depend on the stay: give checkin and checkout, or put the dates in the URL.",
   },
   {
     name: "scrape_grocery",
@@ -212,10 +226,10 @@ export function registerTools(
       {
         title: tool.title,
         description: `${tool.description} Returns JSON. ${COST_NOTE}`,
-        inputSchema: pageOptions,
+        inputSchema: tool.name === "scrape_booking" ? bookingOptions : pageOptions,
         annotations: { readOnlyHint: true, openWorldHint: true },
       },
-      async (args) => toolResult(await client.post(tool.path, { url: args.url, options: scrapeOptions(args) })),
+      async (args: PageArgs) => toolResult(await client.post(tool.path, { url: args.url, options: scrapeOptions(args) })),
     );
   }
 

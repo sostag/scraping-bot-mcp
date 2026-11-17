@@ -54,6 +54,16 @@ test("retail sends the url and options with Basic Auth", async () => {
   assert.equal(calls[0].headers.Authorization, "Basic " + Buffer.from("user:key").toString("base64"));
 });
 
+test("booking sends the stay dates; the other scrapers do not take them", async () => {
+  const { client, call, calls } = await connect({ "POST /scrape/booking": () => reply(200, { data: { title: "Hotel" } }) });
+  await call("scrape_booking", { url: "https://www.booking.com/hotel/fr/x.html", checkin: "2027-07-03", checkout: "2027-07-10" });
+  assert.deepEqual(calls[0].body, { url: "https://www.booking.com/hotel/fr/x.html", options: { checkin: "2027-07-03", checkout: "2027-07-10" } });
+  const { tools } = await client.listTools();
+  const props = (name) => Object.keys(tools.find((t) => t.name === name).inputSchema.properties);
+  assert.ok(props("scrape_booking").includes("checkin"));
+  assert.ok(!props("scrape_retail").includes("checkin"));
+});
+
 test("a scrape that fails is reported as an error with its data", async () => {
   const { call } = await connect({ "POST /scrape/retail": () => reply(200, { error: "Error probably blocked, retry or use premiumProxy", data: { title: "" } }) });
   const result = await call("scrape_retail", { url: "https://shop.test/p/1" });
